@@ -1,5 +1,5 @@
 from utils import send_message
-from api.kinopoisk_api import advanced_movie_search
+from api import search_movie
 from database.models import UserState, SearchHistory, PaginationCache
 
 def start_movie_search(user_id):
@@ -23,19 +23,11 @@ def handle_search_steps(user_id, text):
         return False
 
     if state.step == "waiting_name":
-        state.title = text
-        state.step = "waiting_genre"
-        state.save()
-        send_message(user_id, "Введите желаемый жанр фильма или напишите 'все':")
-        return True
-        
-    elif state.step == "waiting_genre":
-        genre = text
-        title = state.title
+        title = text
         
         send_message(user_id, "Выполняю поиск (лимит: 3 варианта)... Ожидайте.")
         
-        texts, posters, raw_movies_data = advanced_movie_search(title, genre, limit=3)
+        texts, posters, raw_movies_data = search_movie(title, limit=3)
         
         if not raw_movies_data:
             send_message(user_id, "По вашему запросу ничего не найдено.")
@@ -63,7 +55,6 @@ def handle_search_steps(user_id, text):
                 description=movie.get("description") or movie.get("shortDescription") or "Описание отсутствует.",
                 rating=str(kp_rating) if kp_rating is not None else "-",
                 year=movie.get("year"),
-                genre=genre,
                 age_rating=movie.get("ageRating"),
                 poster_url=p_url
             )
@@ -89,6 +80,7 @@ def handle_search_steps(user_id, text):
         return True
 
     return False
+
 
 def show_cached_page(user_id, direction):
     """Функция переключения страниц пагинации"""

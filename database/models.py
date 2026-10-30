@@ -15,7 +15,6 @@ class UserState(BaseModel):
     command = CharField()
     step = CharField()
     title = CharField(null=True)
-    genre = CharField(null=True)
     limit = IntegerField(null=True)
     rating_from = CharField(null=True)
 
@@ -27,7 +26,6 @@ class SearchHistory(BaseModel):
     description = TextField(null=True)
     rating = CharField(null=True)
     year = CharField(null=True)
-    genre = CharField(null=True)
     age_rating = CharField(null=True)
     poster_url = CharField(null=True)
     is_watched = BooleanField(default=False)
