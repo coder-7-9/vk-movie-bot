@@ -1,15 +1,26 @@
 import datetime
-from utils import send_message
-from database.models import UserState, SearchHistory
 
-def start_history_search(user_id):
-    """Запуск сценария просмотра истории запросов"""
+from database.models import SearchHistory, UserState
+from utils import send_message
+
+
+def start_history_search(user_id: int) -> None:
+    """Запуск сценария просмотра истории запросов
+    
+    :param user_id: ID пользователя ВКонтакте.
+    """
     UserState.delete().where(UserState.user_id == user_id).execute()
     UserState.create(user_id=user_id, command="history", step="waiting_date")
     send_message(user_id, "За какую дату вы хотите посмотреть историю? Введите в формате ДД.ММ.ГГГГ (например, 25.10.2026):")
 
-def handle_history_steps(user_id, text):
-    """Обработка ввода даты и вывод истории нумерованным списком"""
+
+def handle_history_steps(user_id: int, text: str) -> bool:
+    """Обработка ввода даты и вывод истории нумерованным списком
+    
+    :param user_id: ID пользователя ВКонтакте.
+    :param text: Текст сообщения от пользователя (ожидается дата в формате ДД.ММ.ГГГГ).
+    :return: True, если сообщение обработано в рамках сценария истории, иначе False.
+    """
     state = UserState.filter(UserState.user_id == user_id).first()
     if not state or state.command != "history":
         return False

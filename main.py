@@ -1,19 +1,24 @@
 import sys
 
-from vk_api.longpoll import VkLongPoll, VkEventType
-
-from loader import vk_session
-from utils import set_default_commands, send_message
+from vk_api.longpoll import VkEventType, VkLongPoll
 
 from handlers import (
-    handle_start, handle_help, handle_random,
-    start_movie_search, handle_search_steps,
-    start_history_search, handle_history_steps
+    handle_start,
+    handle_help,
+    handle_random,
+    start_movie_search,
+    handle_search_steps,
+    start_history_search,
+    handle_history_steps,
 )
+from loader import vk_session
+from utils import send_message, set_default_commands
 
-def main():
-    set_default_commands(vk_session)
-    
+
+def main() -> None:
+    """
+    Точка входа: инициализация и запуск цикла прослушивания событий VK."""
+    set_default_commands()
     try:
         longpoll = VkLongPoll(vk_session)
         print("Бот успешно запущен и слушает сообщения пользователей...")
@@ -43,16 +48,16 @@ def main():
                 start_history_search(user_id)
                 continue
 
-
             if handle_search_steps(user_id, user_text):
                 continue
             elif handle_history_steps(user_id, user_text):
                 continue
 
             send_message(
-                user_id, 
+                user_id,
                 "Команда неизвестна. Отправьте /help, чтобы увидеть список доступных команд."
             )
+
 
 if __name__ == "__main__":
     main()

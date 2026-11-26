@@ -1,17 +1,26 @@
 from utils import send_message
 from api import search_movie
-from database.models import UserState, SearchHistory, PaginationCache
+from database.models import PaginationCache, SearchHistory, UserState
 
-def start_movie_search(user_id):
-    """Запуск сценария поиска фильма"""
+
+def start_movie_search(user_id: int) -> None:
+    """Запуск сценария поиска фильма
+
+    :param user_id: ID пользователя ВКонтакте.
+    """
     UserState.delete().where(UserState.user_id == user_id).execute()
     UserState.create(user_id=user_id, command="movie_search", step="waiting_name")
     send_message(user_id, "Введите название фильма или сериала, который вы хотите найти:")
 
-def handle_search_steps(user_id, text):
-    """Пошаговый сбор данных и управление пагинацией"""
-    state = UserState.filter(UserState.user_id == user_id).first()
-    
+
+def handle_search_steps(user_id: int, text: str) -> bool:
+    """Пошаговый сбор данных и управление пагинацией
+
+    :param user_id: ID пользователя ВКонтакте.
+    :param text: Название фильма
+    :return: True, если сообщение обработано в рамках поиска или пагинации, иначе False.
+    """
+    state = UserState.filter(UserState.user_id == user_id).first() 
     if text.lower() in ["вперед", "следующий", "next"]:
         show_cached_page(user_id, direction=1)
         return True
@@ -82,8 +91,12 @@ def handle_search_steps(user_id, text):
     return False
 
 
-def show_cached_page(user_id, direction):
-    """Функция переключения страниц пагинации"""
+def show_cached_page(user_id: int, direction: int) -> None:
+    """Функция переключения страниц пагинации
+
+    :param user_id: ID пользователя ВКонтакте.
+    :param direction: Сдвиг страницы (1 — вперёд, -1 — назад).
+    """
     cache = PaginationCache.filter(PaginationCache.user_id == user_id).first()
     if not cache:
         return

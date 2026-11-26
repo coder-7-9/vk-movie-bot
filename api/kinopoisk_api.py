@@ -1,26 +1,36 @@
-from loguru import logger
+from typing import Any
 
 import requests
+from loguru import logger
+
 from config_data.config import POISKKINO_API_KEY
 
 
 HEADERS = {
-        "X-API-KEY": POISKKINO_API_KEY,
-        "Accept": "application/json",
-        "User-Agent": "Mozilla/5.0"
-    }
+    "X-API-KEY": POISKKINO_API_KEY or "",
+    "Accept": "application/json",
+    "User-Agent": "Mozilla/5.0",
+}
 
 BASE_URL = "https://api.poiskkino.dev/v1.5/movie"
 
 
 @logger.catch
-def search_movie(query, limit=3):
-    """Функция поиска фильма по названию"""
+def search_movie(
+    query: str, limit: int = 3
+) -> tuple[list[str], list[str | None], list[dict[str, Any]]]:
+    """
+    Поиск фильмов по названию через API.
+    
+    :param query: Поисковой запрос (название фильма).
+    :param limit: Максимальное количество возвращаемых результатов.
+    :return: Кортеж из списка описаний, списка ссылок на постеры и сырых данных API.
+    """
     url = f"{BASE_URL}/search"
     
-    params = {
+    params: dict[str, Any] = {
         "query": query,
-        "limit": 3
+        "limit": limit,
     }
     
     response = requests.get(url, headers=HEADERS, params=params)
@@ -56,8 +66,12 @@ def search_movie(query, limit=3):
 
 
 @logger.catch
-def get_random_movie():
-    """Функция получения случайного фильма"""
+def get_random_movie() -> tuple[str, str | None]:
+    """
+    Функция получения случайного фильма
+    
+    :return: Кортеж из описания фильма и ссылки на постер.
+    """
     url = f"{BASE_URL}/random"
     
     response = requests.get(url, headers=HEADERS)

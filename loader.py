@@ -1,8 +1,10 @@
 import vk_api
+
 from config_data.config import VK_TOKEN
 from database.models import init_db
 
-# Инициализируем сессию ВКонтакте
+
+# Один раз авторизировались в ВКонтакте и создали переменную vk
 vk_session = vk_api.VkApi(token=VK_TOKEN)
 vk = vk_session.get_api()
 

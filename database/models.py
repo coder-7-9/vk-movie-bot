@@ -1,16 +1,29 @@
 from datetime import datetime
-from peewee import SqliteDatabase, Model, IntegerField, CharField, BooleanField, DateTimeField, TextField
+
+from peewee import (
+    BooleanField,
+    CharField,
+    DateTimeField,
+    IntegerField,
+    Model,
+    SqliteDatabase,
+    TextField,
+)
+
 
 # Указываем файл базы данных
 db = SqliteDatabase('bot_database.db')
 
 class BaseModel(Model):
-    """Базовая модель, которая связывает все остальные таблицы с нашей БД"""
+    """Базовая модель, связывающая все таблицы с базой данных SQLite."""
+    
     class Meta:
         database = db
 
+
 class UserState(BaseModel):
-    """Таблица для хранения опроса пользователя"""
+    """Таблица для хранения опроса пользователя."""
+
     user_id = IntegerField(primary_key=True)
     command = CharField()
     step = CharField()
@@ -18,8 +31,10 @@ class UserState(BaseModel):
     limit = IntegerField(null=True)
     rating_from = CharField(null=True)
 
+
 class SearchHistory(BaseModel):
-    """Таблица для хранения истории"""
+    """Таблица для хранения истории поисковых запросов."""
+
     user_id = IntegerField()
     search_date = DateTimeField(default=datetime.now)
     title = CharField(null=True)
@@ -30,8 +45,10 @@ class SearchHistory(BaseModel):
     poster_url = CharField(null=True)
     is_watched = BooleanField(default=False)
 
+
 class PaginationCache(BaseModel):
-    """Таблица для кэширования результатов поиска и отслеживания текущей страницы пагинации"""
+    """Таблица для кэширования результатов поиска и отслеживания текущей страницы пагинации."""
+
     user_id = IntegerField()
     current_index = IntegerField(default=0)
     movie_1_text = TextField(null=True)
@@ -41,9 +58,10 @@ class PaginationCache(BaseModel):
     movie_3_text = TextField(null=True)
     movie_3_poster = CharField(null=True)
 
-def init_db():
+
+def init_db() -> :
     """Создание таблиц при старте бота"""
+
     db.connect()
-    # Добавляем все три таблицы для автоматического создания
     db.create_tables([UserState, SearchHistory, PaginationCache], safe=True)
     db.close()
