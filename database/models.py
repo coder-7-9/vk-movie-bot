@@ -59,7 +59,7 @@ class PaginationCache(BaseModel):
     movie_3_poster = CharField(null=True)
 
 
-def init_db() -> :
+def init_db() -> None:
     """Создание таблиц при старте бота"""
 
     db.connect()
