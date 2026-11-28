@@ -58,7 +58,7 @@ pip install -r requirements.txt
 ### 4. Настройка переменных окружения
 Создайте файл .env в корневой директории и добавьте туда свои ключи:
 ```
-BOT_TOKEN=your_telegram_bot_token
+BOT_TOKEN=your_vk_bot_token
 POISKKINO_API_KEY=your_poiskkino_dev_api_key
 ```
 
