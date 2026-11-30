@@ -41,6 +41,8 @@ def search_movie(
     posters = []
     
     for index, movie in enumerate(raw_movies_data[:limit], start=1):
+        movie_id = movie.get("id")
+
         movie_title = movie.get("name") or movie.get("alternativeName") or "Без названия"
         year_val = movie.get("year") or "Неизвестно"
         description = movie.get("description") or movie.get("shortDescription") or "Описание отсутствует."
@@ -48,6 +50,8 @@ def search_movie(
         rating = movie.get("rating") or {}
         rating_kp = rating.get("kp", "-")
         rating_imdb = rating.get("imdb", "-")
+
+        kp_link = f"\nСсылка на Кинопоиск: https://kinopoisk.ru/film/{movie_id}/" if movie_id else ""
         
         text_reply = (
             f"Вариант {index}:\n"
@@ -56,6 +60,7 @@ def search_movie(
             f"Рейтинг Кинопоиск: {rating_kp}\n"
             f"Рейтинг IMDb: {rating_imdb}\n\n"
             f"Описание:\n{description}"
+            f"{kp_link}"
         )
         texts.append(text_reply)
         
@@ -76,6 +81,8 @@ def get_random_movie() -> tuple[str, str | None]:
     
     response = requests.get(url, headers=HEADERS)
     movie = response.json()
+
+    movie_id = movie.get("id")
     
     movie_title = movie.get("name") or movie.get("alternativeName") or "Без названия"
     year = movie.get("year") or "Неизвестно"
@@ -84,6 +91,8 @@ def get_random_movie() -> tuple[str, str | None]:
     rating = movie.get("rating") or {}
     rating_kp = rating.get("kp", "-")
     rating_imdb = rating.get("imdb", "-")
+
+    kp_link = f"\nСсылка на Кинопоиск: https://kinopoisk.ru/film/{movie_id}/" if movie_id else ""
     
     text_reply = (
         f"Случайный фильм:\n\n"
@@ -91,6 +100,7 @@ def get_random_movie() -> tuple[str, str | None]:
         f"Рейтинг Кинопоиск: {rating_kp}\n"
         f"Рейтинг IMDb: {rating_imdb}\n\n"
         f"Описание:\n{description}"
+        f"{kp_link}"
     )
     
     poster = movie.get("poster") or {}
