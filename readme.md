@@ -1,7 +1,7 @@
 # ВКонтакте бот по поиску фильмов
 
 🤖 **Протестировать работающего бота:** 
-[Открыть диалог во ВКонтакте](https://vk.ru/im/convo/-243790653?entrypoint=community_page&tab=all) 
+[Открыть диалог в ВКонтакте](https://vk.ru/im/convo/-243790653?entrypoint=community_page&tab=all) 
 *(работает 24/7 на хостинге Bothost)*
 
 ## Демонстрация работы
